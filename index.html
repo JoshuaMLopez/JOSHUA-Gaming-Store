@@ -1,1 +1,594 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>Joshua Gaming Store | Catálogos</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+:root {
+  --bg: #0b1020;
+  --panel: #131c30;
+  --panel2: #1b2941;
+  --blue: #3988ff;
+  --text: #f4f7fc;
+  --muted: #9baac1;
+  --border: rgba(255,255,255,.09);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+header {
+  padding: 19px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: #10182a;
+}
+
+.logo {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.logo span { color: var(--blue); }
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  margin-left: 20px;
+  font-size: 13px;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 20px 48px;
+  background: radial-gradient(ellipse at top, #1a3763 0%, #101a30 45%, var(--bg) 85%);
+}
+
+.tag {
+  color: #79b1ff;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.hero h1 {
+  font-size: clamp(34px, 7vw, 58px);
+  margin: 17px 0 12px;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+
+.hero h1 span { color: var(--blue); }
+
+.hero p {
+  color: var(--muted);
+  max-width: 520px;
+  margin: auto;
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.search-area {
+  max-width: 650px;
+  margin: 30px auto 0;
+  padding: 0 12px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 12px;
+  padding: 5px 15px;
+}
+
+.search-box span {
+  color: #64748b;
+  font-size: 20px;
+}
+
+.search-box input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  padding: 13px;
+  font-size: 15px;
+  color: #172033;
+  background: transparent;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 35px 20px 70px;
+}
+
+.section-title {
+  font-size: 23px;
+  margin: 0 0 8px;
+}
+
+.section-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 25px;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.catalog-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: .2s;
+}
+
+.catalog-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--blue);
+}
+
+.cover {
+  height: 155px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #153d72, #101b32);
+  font-size: 55px;
+}
+
+.cover.ps5 {
+  background: linear-gradient(135deg, #303c58, #101b32);
+}
+
+.card-content { padding: 20px; }
+
+.card-content h3 {
+  margin: 0 0 7px;
+  font-size: 20px;
+}
+
+.card-content p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.btn {
+  flex: 1;
+  text-align: center;
+  padding: 11px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+}
+
+.primary {
+  background: var(--blue);
+  color: white;
+}
+
+.secondary {
+  background: var(--panel2);
+  color: white;
+}
+
+.search-results {
+  margin-top: 25px;
+  display: none;
+}
+
+.result {
+  padding: 15px;
+  margin: 10px 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.result small {
+  color: var(--muted);
+  display: block;
+  margin-top: 5px;
+}
+
+.result button {
+  background: var(--blue);
+  border: 0;
+  color: white;
+  border-radius: 7px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+#searchStatus {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.viewer {
+  display: none;
+  margin-top: 40px;
+  background: var(--panel);
+  padding: 15px;
+  border-radius: 14px;
+}
+
+.viewer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.viewer iframe {
+  width: 100%;
+  height: 650px;
+  border: 0;
+  border-radius: 8px;
+  background: white;
+}
+
+.close-btn {
+  background: var(--panel2);
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.coming {
+  margin-top: 55px;
+  padding: 28px;
+  text-align: center;
+  background: linear-gradient(135deg, #16233b, #111a2d);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.coming h2 { margin-top: 0; }
+
+.platforms {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.platforms span {
+  padding: 10px 17px;
+  background: var(--panel2);
+  border-radius: 8px;
+  color: #b7c8e2;
+  font-size: 13px;
+}
+
+footer {
+  padding: 30px 15px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+footer strong { color: white; }
+
+@media(max-width:600px) {
+  header { padding: 16px; }
+  nav a { margin-left: 10px; font-size: 11px; }
+  .logo { font-size: 15px; }
+  .hero { padding: 50px 15px 35px; }
+  .catalog-grid { grid-template-columns: 1fr; }
+  .cover { height: 135px; }
+  main { padding: 30px 15px 50px; }
+  .viewer iframe { height: 480px; }
+  .result { align-items: flex-start; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">JOSHUA <span>GAMING</span></div>
+  <nav>
+    <a href="#catalogos">Catálogos</a>
+    <a href="#proximamente">Próximamente</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="tag">JOSHUA GAMING STORE</div>
+  <h1>Tu biblioteca <span>de juegos</span></h1>
+  <p>
+    Explora nuestros catálogos, encuentra tus juegos favoritos
+    y consulta las colecciones disponibles.
+  </p>
+
+  <div class="search-area">
+    <div class="search-box">
+      <span>⌕</span>
+      <input id="searchInput" type="search"
+        placeholder="Buscar un videojuego..."
+        autocomplete="off">
+    </div>
+    <div id="searchStatus">Preparando el buscador...</div>
+  </div>
+</section>
+
+<main>
+
+<section id="catalogos">
+  <h2 class="section-title">Nuestros catálogos</h2>
+  <p class="section-sub">
+    Consulta y descarga nuestras colecciones disponibles.
+  </p>
+
+  <div class="catalog-grid">
+
+    <article class="catalog-card">
+      <div class="cover">🎮</div>
+      <div class="card-content">
+        <h3>PlayStation 4</h3>
+        <p>Explora nuestra colección de juegos para PS4.</p>
+        <div class="actions">
+          <button class="btn primary"
+            onclick="openPDF('ps4')">Ver catálogo</button>
+          <a class="btn secondary"
+            href="Cat%C3%A1logo-ps4.pdf"
+            download>Descargar</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="catalog-card">
+      <div class="cover ps5">🎮</div>
+      <div class="card-content">
+        <h3>PlayStation 5</h3>
+        <p>Descubre nuestra colección de juegos para PS5.</p>
+        <div class="actions">
+          <button class="btn primary"
+            onclick="openPDF('ps5')">Ver catálogo</button>
+          <a class="btn secondary"
+            href="catalogo-ps5.pdf"
+            download>Descargar</a>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="search-results" id="results">
+  <h2 class="section-title">Resultados de búsqueda</h2>
+  <div id="resultList"></div>
+</section>
+
+<section class="viewer" id="viewer">
+  <div class="viewer-top">
+    <strong id="viewerTitle">Catálogo</strong>
+    <button class="close-btn" onclick="closePDF()">Cerrar ✕</button>
+  </div>
+  <iframe id="pdfFrame" title="Visor de catálogo PDF"></iframe>
+</section>
+
+<section class="coming" id="proximamente">
+  <h2>Más plataformas próximamente</h2>
+  <p style="color:#9baac1">
+    Estamos trabajando para ampliar nuestra biblioteca.
+  </p>
+  <div class="platforms">
+    <span>💻 PC</span>
+    <span>🎮 Xbox</span>
+    <span>🕹️ Nintendo</span>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <strong>JOSHUA GAMING STORE</strong><br>
+  Tu espacio para descubrir videojuegos.<br>
+  © 2026 Joshua Gaming Store
+</footer>
+
+<script>
+const pdfs = {
+  ps4: {
+    name: "PlayStation 4",
+    file: "Cat%C3%A1logo-ps4.pdf"
+  },
+  ps5: {
+    name: "PlayStation 5",
+    file: "catalogo-ps5.pdf"
+  }
+};
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+function openPDF(platform, page = 1) {
+  const data = pdfs[platform];
+  if (!data) return;
+
+  document.getElementById("viewerTitle").textContent = data.name;
+  document.getElementById("pdfFrame").src =
+    data.file + "#page=" + page + "&toolbar=1";
+  document.getElementById("viewer").style.display = "block";
+
+  document.getElementById("viewer").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function closePDF() {
+  document.getElementById("viewer").style.display = "none";
+  document.getElementById("pdfFrame").src = "";
+}
+
+let games = [];
+let indexed = 0;
+
+function normalize(text) {
+  return text.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+async function indexPDF(platform) {
+  if (!window.pdfjsLib) throw new Error("PDF.js no disponible");
+
+  const response = await fetch(pdfs[platform].file);
+  if (!response.ok) throw new Error("No se pudo cargar el PDF");
+
+  const buffer = await response.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({
+    data: new Uint8Array(buffer)
+  }).promise;
+
+  for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+    const page = await pdf.getPage(pageNum);
+    const content = await page.getTextContent();
+    const text = content.items.map(item => item.str).join(" ");
+
+    if (text.trim()) {
+      games.push({
+        text: text,
+        normalized: normalize(text),
+        platform: platform,
+        page: pageNum
+      });
+    }
+  }
+
+  indexed++;
+  updateStatus();
+}
+
+function updateStatus() {
+  const status = document.getElementById("searchStatus");
+
+  if (indexed === 2) {
+    status.textContent =
+      "Buscador listo. Puedes buscar juegos en ambos catálogos.";
+  } else {
+    status.textContent =
+      "Preparando catálogos: " + indexed + " de 2.";
+  }
+}
+
+function searchGames() {
+  const query = normalize(
+    document.getElementById("searchInput").value.trim()
+  );
+
+  const results = document.getElementById("results");
+  const list = document.getElementById("resultList");
+
+  if (!query) {
+    results.style.display = "none";
+    return;
+  }
+
+  results.style.display = "block";
+  list.innerHTML = "";
+
+  if (indexed < 2) {
+    list.textContent = "El buscador todavía está preparando los catálogos...";
+    return;
+  }
+
+  const matches = games.filter(game =>
+    game.normalized.includes(query)
+  );
+
+  if (!matches.length) {
+    list.textContent = "No encontramos coincidencias. Prueba otro nombre.";
+    return;
+  }
+
+  matches.slice(0, 50).forEach(game => {
+    const item = document.createElement("div");
+    item.className = "result";
+
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = game.text.substring(0, 110);
+
+    const detail = document.createElement("small");
+    detail.textContent =
+      pdfs[game.platform].name + " · Página " + game.page;
+
+    info.append(name, detail);
+
+    const button = document.createElement("button");
+    button.textContent = "Ver";
+    button.onclick = () => openPDF(game.platform, game.page);
+
+    item.append(info, button);
+    list.append(item);
+  });
+}
+
+document.getElementById("searchInput")
+  .addEventListener("input", searchGames);
+
+async function prepareSearch() {
+  try {
+    await Promise.all([
+      indexPDF("ps4"),
+      indexPDF("ps5")
+    ]);
+  } catch (error) {
+    document.getElementById("searchStatus").textContent =
+      "No se pudieron cargar los catálogos para la búsqueda. Comprueba la conexión.";
+    console.error(error);
+  }
+}
+
+prepareSearch();
+</script>
+
+</body>
+</html>
+
